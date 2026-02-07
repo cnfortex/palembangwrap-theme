@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const pageInfo = document.getElementById("stickerPageInfo");
 
   const colorFull = document.querySelector(".color-full");
+  const stickerName = document.getElementById("stickerName");
 
   let currentPage = 1;
   let maxPage = 1;
@@ -39,6 +40,10 @@ document.addEventListener("DOMContentLoaded", () => {
             patternMask.style.backgroundImage = `url(${sticker.img})`;
             picker.querySelectorAll("img").forEach(i => i.classList.remove("active"));
             img.classList.add("active");
+
+            if (stickerName) {
+              stickerName.textContent = sticker.name;
+            }
           });
 
           picker.appendChild(img);

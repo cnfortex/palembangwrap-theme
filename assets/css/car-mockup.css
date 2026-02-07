@@ -113,15 +113,14 @@
   aspect-ratio: 1 / 1;
   object-fit: cover;
   cursor: pointer;
-  border: 0.3px solid transparent;
+  background-color: #ffffff;
   border-radius: 2px;
-  background: #f2f2f2;
   padding: 4px;
   box-sizing: border-box;
 }
 
 .sticker-picker img.active {
-  border-color: #000;
+  background-color: #FAD7A0;
 }
 
 /* UI panel */
@@ -153,4 +152,12 @@
   background-color: #FAD7A0;
   color: #000;
   cursor: pointer;
+}
+
+.sticker-selected-name {
+  text-align: center;
+  margin-top: 10px;
+  font-weight: 600;
+  font-size: 16px;
+  color: #fff;
 }

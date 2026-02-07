@@ -41,6 +41,8 @@ add_shortcode('car_mockup', function () {
 
         </div>
 
+        <div class="sticker-selected-name" id="stickerName"></div>
+
         <!-- COLOR PICKER UI -->
         <div class="ui-panel">
             <label>Background:</label>
