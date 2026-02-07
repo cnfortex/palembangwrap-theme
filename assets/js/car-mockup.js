@@ -1,37 +1,78 @@
 document.addEventListener("DOMContentLoaded", () => {
   const bgPicker = document.getElementById("bgColor");
   const patternMask = document.getElementById("patternMask");
+
   const picker = document.getElementById("stickerPicker");
+  const searchInput = document.getElementById("stickerSearch");
+  const prevBtn = document.getElementById("stickerPrev");
+  const nextBtn = document.getElementById("stickerNext");
+  const pageInfo = document.getElementById("stickerPageInfo");
+
   const colorFull = document.querySelector(".color-full");
 
-  // --- Car base color picker ---
+  let currentPage = 1;
+  let maxPage = 1;
+  let currentSearch = "";
+
+  // color picker
   if (bgPicker && colorFull) {
     bgPicker.addEventListener("input", () => {
       colorFull.style.backgroundColor = bgPicker.value;
     });
   }
 
-  // --- Sticker picker ---
-  if (picker && window.OcsStickers) {
-    window.OcsStickers.forEach((sticker, index) => {
-      const img = document.createElement("img");
-      img.src = sticker.img;
-      img.alt = sticker.name;
+  function loadStickers(page = 1, search = "") {
+    fetch(`${OcsAjax.url}?action=ocs_get_stickers&page=${page}&search=${encodeURIComponent(search)}`)
+      .then(res => res.json())
+      .then(data => {
+        picker.innerHTML = "";
+        maxPage = data.max;
+        currentPage = page;
 
-      img.addEventListener("click", () => {
-        patternMask.style.backgroundImage = `url(${sticker.img})`;
+        data.items.forEach((sticker, index) => {
+          const img = document.createElement("img");
+          img.src = sticker.img;
+          img.alt = sticker.name;
+          img.loading = "lazy";
 
-        picker.querySelectorAll("img").forEach(i => i.classList.remove("active"));
-        img.classList.add("active");
+          img.addEventListener("click", () => {
+            patternMask.style.backgroundImage = `url(${sticker.img})`;
+            picker.querySelectorAll("img").forEach(i => i.classList.remove("active"));
+            img.classList.add("active");
+          });
+
+          picker.appendChild(img);
+        });
+
+        pageInfo.textContent = `Page ${currentPage} / ${maxPage}`;
       });
+  }
 
-      // set default first sticker
-      if (index === 0) {
-        patternMask.style.backgroundImage = `url(${sticker.img})`;
-        img.classList.add("active");
-      }
-
-      picker.appendChild(img);
+  // search
+  if (searchInput) {
+    searchInput.addEventListener("input", () => {
+      currentSearch = searchInput.value;
+      loadStickers(1, currentSearch);
     });
   }
+
+  // pagination
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      if (currentPage > 1) {
+        loadStickers(currentPage - 1, currentSearch);
+      }
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      if (currentPage < maxPage) {
+        loadStickers(currentPage + 1, currentSearch);
+      }
+    });
+  }
+
+  // initial load
+  loadStickers();
 });

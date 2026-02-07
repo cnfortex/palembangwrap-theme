@@ -6,17 +6,9 @@ add_shortcode('car_mockup', function () {
     $uri = get_stylesheet_directory_uri() . '/assets/img';
 
     ob_start();
-    ?>
+?>
 
     <section class="car-mockup-section">
-
-        <!-- COLOR PICKER UI -->
-        <div class="ui-panel">
-            <label>Background:</label>
-            <input type="color" id="bgColor" value="#ffffff">
-        </div>
-
-        <div class="sticker-picker" id="stickerPicker"></div>
 
         <div class="car-wrapper">
 
@@ -48,8 +40,27 @@ add_shortcode('car_mockup', function () {
             <div class="pattern-overlay layer" id="patternOverlay"></div>
 
         </div>
+
+        <!-- COLOR PICKER UI -->
+        <div class="ui-panel">
+            <label>Background:</label>
+            <input type="color" id="bgColor" value="#ffffff">
+        </div>
+
+        <div class="sticker-controls">
+            <input type="text" id="stickerSearch" placeholder="Search sticker...">
+        </div>
+
+        <div class="sticker-picker" id="stickerPicker"></div>
+
+        <div class="sticker-pagination">
+            <button id="stickerPrev">Prev</button>
+            <span id="stickerPageInfo"></span>
+            <button id="stickerNext">Next</button>
+        </div>
+
     </section>
 
-    <?php
+<?php
     return ob_get_clean();
 });

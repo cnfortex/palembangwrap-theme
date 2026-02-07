@@ -102,7 +102,7 @@
 /* Sticker picker */
 .sticker-picker {
   display: flex;
-  gap: 10px;
+  gap: 5px;
   justify-content: center;
   margin: 20px auto;
   flex-wrap: wrap;
@@ -110,10 +110,14 @@
 
 .sticker-picker img {
   width: 80px;
-  height: 80px;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   cursor: pointer;
-  border: 2px solid transparent;
+  border: 0.3px solid transparent;
+  border-radius: 2px;
+  background: #f2f2f2;
+  padding: 4px;
+  box-sizing: border-box;
 }
 
 .sticker-picker img.active {
@@ -125,4 +129,28 @@
   text-align: center;
   margin-top: 20px;
   color: #fff;
+}
+
+.sticker-controls {
+  margin-top: 10px;
+  justify-content: center;
+  display: flex;
+}
+#stickerSearch {
+  width: 400px !important;
+}
+
+.sticker-pagination {
+  margin-top: 10px;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  color: #ffffff;
+}
+.sticker-pagination button {
+  padding: 6px 12px;
+  background-color: #FAD7A0;
+  color: #000;
+  cursor: pointer;
 }

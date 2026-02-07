@@ -36,6 +36,10 @@ add_action('wp_enqueue_scripts', function () {
         true
     );
 
+    wp_localize_script('car-mockup', 'OcsAjax', [
+        'url' => admin_url('admin-ajax.php'),
+    ]);
+
     // Load sticker data for JS
     $stickers = get_posts([
         'post_type'      => 'ocs_sticker',
