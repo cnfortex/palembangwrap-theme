@@ -1,0 +1,62 @@
+.car-wrapper {
+  position: relative;
+  width: 1000px;
+  max-width: 100%;
+  aspect-ratio: 2;
+  margin: 80px auto;
+}
+
+.car-wrapper .layer,
+.car-wrapper img,
+.car-wrapper div {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.color-full {
+  z-index: 2;
+  background: #ffffff;
+  opacity: 0.93;
+  mix-blend-mode: multiply;
+}
+
+.pattern-mask {
+  z-index: 6;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.68;
+
+  -webkit-mask-image: url("../img/car-masking.png");
+  mask-image: url("../img/car-masking.png");
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.sticker-picker {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 20px auto;
+  flex-wrap: wrap;
+}
+
+.sticker-picker img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.sticker-picker img.active {
+  border-color: #000;
+}
+
+.ui-panel {
+  text-align: center;
+  margin-top: 20px;
+}

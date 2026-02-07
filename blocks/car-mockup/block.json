@@ -1,0 +1,12 @@
+{
+  "apiVersion": 2,
+  "name": "palembangwrap/car-mockup",
+  "title": "Car Mockup",
+  "category": "widgets",
+  "icon": "car",
+  "description": "Interactive car wrap mockup with sticker picker.",
+  "supports": {
+    "html": false
+  },
+  "render": "file:./render.php"
+}
