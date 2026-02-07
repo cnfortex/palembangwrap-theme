@@ -15,6 +15,12 @@
   height: 100%;
 }
 
+/* 1. Background */
+.bg {
+  z-index: 1;
+}
+
+/* 2. Full Color */
 .color-full {
   z-index: 2;
   background: #ffffff;
@@ -22,6 +28,17 @@
   mix-blend-mode: multiply;
 }
 
+/* 3. Shadows */
+.shadows {
+  z-index: 3;
+}
+
+/* 4. Car Base */
+.car-base {
+  z-index: 4;
+}
+
+/* 6. Pattern Mask */
 .pattern-mask {
   z-index: 6;
   background-size: cover;
@@ -36,6 +53,53 @@
   mask-repeat: no-repeat;
 }
 
+/* 7. Light mods */
+.light4 {
+  z-index: 7;
+  opacity: 0.20;
+  mix-blend-mode: hard-light;
+}
+
+.light6 {
+  z-index: 7;
+  opacity: 0.11;
+  mix-blend-mode: hard-light;
+}
+
+.light7 {
+  z-index: 7;
+  opacity: 0.32;
+  mix-blend-mode: overlay;
+}
+
+.light8 {
+  z-index: 7;
+  opacity: 0.84;
+  mix-blend-mode: hard-light;
+}
+
+/* 8. Tire */
+.tire {
+  z-index: 8;
+}
+
+/* 9. Pattern Overlay */
+.pattern-overlay {
+  z-index: 9;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.8;
+  mix-blend-mode: soft-light;
+
+  -webkit-mask-image: url("../img/car-masking.png");
+  mask-image: url("../img/car-masking.png");
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Sticker picker */
 .sticker-picker {
   display: flex;
   gap: 10px;
@@ -56,6 +120,7 @@
   border-color: #000;
 }
 
+/* UI panel */
 .ui-panel {
   text-align: center;
   margin-top: 20px;

@@ -3,11 +3,14 @@ defined('ABSPATH') || exit;
 
 add_shortcode('car_mockup', function () {
 
+    $uri = get_stylesheet_directory_uri() . '/assets/img';
+
     ob_start();
     ?>
 
     <section class="car-mockup-section">
 
+        <!-- COLOR PICKER UI -->
         <div class="ui-panel">
             <label>Background:</label>
             <input type="color" id="bgColor" value="#ffffff">
@@ -17,22 +20,32 @@ add_shortcode('car_mockup', function () {
 
         <div class="car-wrapper">
 
-            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/background.png" class="bg" />
+            <!-- 1. Background -->
+            <img src="<?php echo $uri; ?>/background.png" class="bg" />
 
+            <!-- 2. Color Full -->
             <div class="color-full"></div>
 
-            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/shadows.png" class="shadows layer" />
+            <!-- 3. Shadows -->
+            <img src="<?php echo $uri; ?>/shadows.png" class="shadows layer" />
 
-            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/car-base.png" class="car-base layer" />
+            <!-- 4. Car Base -->
+            <img src="<?php echo $uri; ?>/car-base.png" class="car-base layer" />
 
+            <!-- 6. Pattern Mask -->
             <div class="pattern-mask layer" id="patternMask"></div>
 
-            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/car-light-modification-4.png" class="light4 layer" />
-            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/car-light-modification-6.png" class="light6 layer" />
-            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/car-light-modification-7.png" class="light7 layer" />
-            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/car-light-modification-8.png" class="light8 layer" />
+            <!-- 7. Light Mods -->
+            <img src="<?php echo $uri; ?>/car-light-modification-4.png" class="light4 layer" />
+            <img src="<?php echo $uri; ?>/car-light-modification-6.png" class="light6 layer" />
+            <img src="<?php echo $uri; ?>/car-light-modification-7.png" class="light7 layer" />
+            <img src="<?php echo $uri; ?>/car-light-modification-8.png" class="light8 layer" />
 
-            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/car-tire-interior.png" class="tire layer" />
+            <!-- 8. Tire -->
+            <img src="<?php echo $uri; ?>/car-tire-interior.png" class="tire layer" />
+
+            <!-- 9. Pattern Overlay -->
+            <div class="pattern-overlay layer" id="patternOverlay"></div>
 
         </div>
     </section>

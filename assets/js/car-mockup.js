@@ -2,13 +2,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const bgPicker = document.getElementById("bgColor");
   const patternMask = document.getElementById("patternMask");
   const picker = document.getElementById("stickerPicker");
+  const colorFull = document.querySelector(".color-full");
 
-  if (bgPicker) {
+  // --- Car base color picker ---
+  if (bgPicker && colorFull) {
     bgPicker.addEventListener("input", () => {
-      document.body.style.background = bgPicker.value;
+      colorFull.style.backgroundColor = bgPicker.value;
     });
   }
 
+  // --- Sticker picker ---
   if (picker && window.OcsStickers) {
     window.OcsStickers.forEach((sticker, index) => {
       const img = document.createElement("img");
@@ -22,6 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
         img.classList.add("active");
       });
 
+      // set default first sticker
       if (index === 0) {
         patternMask.style.backgroundImage = `url(${sticker.img})`;
         img.classList.add("active");
