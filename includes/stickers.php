@@ -20,6 +20,51 @@ add_action('init', function () {
 add_action('wp_ajax_ocs_get_stickers', 'ocs_get_stickers');
 add_action('wp_ajax_nopriv_ocs_get_stickers', 'ocs_get_stickers');
 
+add_action('admin_enqueue_scripts', function ($hook) {
+
+    global $post;
+
+    if ($hook !== 'post.php' && $hook !== 'post-new.php') {
+        return;
+    }
+
+    if ($post && $post->post_type !== 'ocs_sticker') {
+        return;
+    }
+
+    wp_enqueue_style('wp-color-picker');
+    wp_enqueue_script('wp-color-picker');
+
+    wp_add_inline_script(
+        'wp-color-picker',
+        'jQuery(document).ready(function($){
+
+            // Init color picker
+            $(".ocs-color-picker").wpColorPicker();
+
+            // Eyedropper
+            $(".ocs-eyedropper").on("click", async function() {
+
+                if (!window.EyeDropper) {
+                    alert("Eyedropper tidak didukung browser ini.");
+                    return;
+                }
+
+                const eyeDropper = new EyeDropper();
+
+                try {
+                    const result = await eyeDropper.open();
+                    $(".ocs-color-picker").wpColorPicker("color", result.sRGBHex);
+                } catch (e) {
+                    console.log("Eyedropper cancelled");
+                }
+
+            });
+
+        });'
+    );
+});
+
 function ocs_get_stickers()
 {
 
@@ -104,7 +149,15 @@ function ocs_sticker_meta_box_html($post)
 
     <div class="ocs-field">
         <label><strong>Hex Color (Optional)</strong></label><br>
-        <input type="text" name="ocs_hex" value="<?php echo esc_attr($hex); ?>" placeholder="#FFCC00" style="width:200px;">
+        <input type="text"
+            name="ocs_hex"
+            value="<?php echo esc_attr($hex); ?>"
+            class="ocs-color-picker"
+            data-default-color="#ffffff">
+
+        <button type="button" class="button ocs-eyedropper">
+            Eyedropper
+        </button>
     </div>
 
     <div class="ocs-field">
@@ -253,4 +306,3 @@ add_action('save_post', function ($post_id) {
 //         Not found: $not_found"
 //     );
 // });
-
