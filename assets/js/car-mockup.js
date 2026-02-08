@@ -31,22 +31,89 @@ document.addEventListener("DOMContentLoaded", () => {
         currentPage = page;
 
         data.items.forEach((sticker, index) => {
-          const img = document.createElement("img");
-          img.src = sticker.img;
-          img.alt = sticker.name;
-          img.loading = "lazy";
 
-          img.addEventListener("click", () => {
-            patternMask.style.backgroundImage = `url(${sticker.img})`;
-            picker.querySelectorAll("img").forEach(i => i.classList.remove("active"));
-            img.classList.add("active");
+          // Buat elemen wrapper karena thumbnail bisa berupa <img> atau <div>
+          const thumb = document.createElement("div");
+          thumb.classList.add("sticker-thumb");
+          thumb.style.width = "80px";
+          thumb.style.height = "80px";
+          thumb.style.borderRadius = "2px";
+          thumb.style.cursor = "pointer";
+          thumb.style.boxSizing = "border-box";
+          thumb.style.padding = "4px";
+          thumb.style.backgroundColor = "#ffffff";
 
-            if (stickerName) {
-              stickerName.textContent = sticker.name;
+          const mode = sticker.mode || "auto";
+
+          // Tentukan apakah thumbnail berupa GAMBAR atau WARNA
+          let useHex = false;
+
+          if (mode === "hex" && sticker.hex) {
+            useHex = true;
+          } else if (mode === "auto" && !sticker.img && sticker.hex) {
+            useHex = true;
+          }
+
+          if (useHex) {
+            // Thumbnail warna
+            const box = document.createElement("div");
+            box.style.width = "100%";
+            box.style.height = "100%";
+            box.style.backgroundColor = sticker.hex;
+            box.style.borderRadius = "2px";
+
+            thumb.appendChild(box);
+
+          } else {
+            // Thumbnail gambar
+            const image = document.createElement("img");
+            image.src = sticker.img;
+            image.alt = sticker.name;
+            image.loading = "lazy";
+            image.style.width = "100%";
+            image.style.height = "100%";
+            image.style.objectFit = "cover";
+            image.style.borderRadius = "2px";
+
+            thumb.appendChild(image);
+          }
+
+          // Klik thumbnail
+          thumb.addEventListener("click", () => {
+            picker.querySelectorAll(".sticker-thumb").forEach(i => i.classList.remove("active"));
+            thumb.classList.add("active");
+
+            // reset display
+            patternMask.style.backgroundColor = "transparent";
+            patternOverlay.style.backgroundColor = "transparent";
+
+            if (mode === "hex" && sticker.hex) {
+              patternMask.style.backgroundImage = "none";
+              patternOverlay.style.backgroundImage = "none";
+              patternMask.style.backgroundColor = sticker.hex;
+              patternOverlay.style.backgroundColor = sticker.hex;
+
+            } else if (mode === "image" && sticker.img) {
+              patternMask.style.backgroundImage = `url(${sticker.img})`;
+              patternOverlay.style.backgroundImage = `url(${sticker.img})`;
+
+            } else {
+              // AUTO
+              if (sticker.img) {
+                patternMask.style.backgroundImage = `url(${sticker.img})`;
+                patternOverlay.style.backgroundImage = `url(${sticker.img})`;
+              } else {
+                patternMask.style.backgroundImage = "none";
+                patternOverlay.style.backgroundImage = "none";
+                patternMask.style.backgroundColor = sticker.hex;
+                patternOverlay.style.backgroundColor = sticker.hex;
+              }
             }
+
+            stickerName.textContent = sticker.name;
           });
 
-          picker.appendChild(img);
+          picker.appendChild(thumb);
         });
 
         pageInfo.textContent = `Page ${currentPage} / ${maxPage}`;

@@ -161,3 +161,7 @@
   font-size: 16px;
   color: #fff;
 }
+
+.sticker-thumb.active {
+  background-color: #FAD7A0 !important;
+}
