@@ -44,37 +44,47 @@ document.addEventListener("DOMContentLoaded", () => {
           thumb.style.backgroundColor = "#ffffff";
 
           const mode = sticker.mode || "auto";
+          const thumbMode = sticker.thumb_mode || "auto";
 
-          // Tentukan apakah thumbnail berupa GAMBAR atau WARNA
-          let useHex = false;
+          let thumbImage = null;
+          let thumbUseHex = false;
 
-          if (mode === "hex" && sticker.hex) {
-            useHex = true;
-          } else if (mode === "auto" && !sticker.img && sticker.hex) {
-            useHex = true;
+          // Thumbnail logic
+          if (thumbMode === "image" && sticker.thumb_img) {
+            thumbImage = sticker.thumb_img;
+          } else {
+            // gunakan source mockup
+            if (mode === "image" && sticker.img) {
+              thumbImage = sticker.img;
+            } else if (mode === "hex" && sticker.hex) {
+              thumbUseHex = true;
+            } else {
+              // auto
+              if (sticker.img) {
+                thumbImage = sticker.img;
+              } else if (sticker.hex) {
+                thumbUseHex = true;
+              }
+            }
           }
 
-          if (useHex) {
-            // Thumbnail warna
+          if (thumbUseHex) {
             const box = document.createElement("div");
             box.style.width = "100%";
             box.style.height = "100%";
             box.style.backgroundColor = sticker.hex;
             box.style.borderRadius = "2px";
-
             thumb.appendChild(box);
 
-          } else {
-            // Thumbnail gambar
+          } else if (thumbImage) {
             const image = document.createElement("img");
-            image.src = sticker.img;
+            image.src = thumbImage;
             image.alt = sticker.name;
             image.loading = "lazy";
             image.style.width = "100%";
             image.style.height = "100%";
             image.style.objectFit = "cover";
             image.style.borderRadius = "2px";
-
             thumb.appendChild(image);
           }
 

@@ -43,11 +43,17 @@ function ocs_get_stickers()
         $hex  = get_post_meta($post->ID, '_ocs_hex', true);
         $mode = get_post_meta($post->ID, '_ocs_mode', true) ?: 'auto';
 
+        $thumb_mode = get_post_meta($post->ID, '_ocs_thumb_mode', true) ?: 'auto';
+        $thumb_id   = get_post_meta($post->ID, '_ocs_thumb_image', true);
+        $thumb_img  = $thumb_id ? wp_get_attachment_url($thumb_id) : '';
+
         $items[] = [
             'name' => $post->post_title,
-            'img'  => $img, // bisa null
+            'img'  => $img,
             'hex'  => $hex,
-            'mode' => $mode
+            'mode' => $mode,
+            'thumb_mode' => $thumb_mode,
+            'thumb_img'  => $thumb_img,
         ];
     }
 
@@ -76,14 +82,25 @@ function ocs_sticker_meta_box_html($post)
     $hex  = get_post_meta($post->ID, '_ocs_hex', true);
     $mode = get_post_meta($post->ID, '_ocs_mode', true) ?: 'auto';
 
+    $thumb_mode = get_post_meta($post->ID, '_ocs_thumb_mode', true) ?: 'auto';
+    $thumb_id   = get_post_meta($post->ID, '_ocs_thumb_image', true);
+    $thumb_url  = $thumb_id ? wp_get_attachment_url($thumb_id) : '';
+
     wp_nonce_field('ocs_sticker_meta_save', 'ocs_sticker_meta_nonce');
 ?>
-
     <style>
         .ocs-field {
             margin-bottom: 15px;
         }
+
+        .ocs-thumb-preview img {
+            max-width: 100px;
+            display: block;
+            margin-top: 10px;
+        }
     </style>
+
+    <h3>Mockup Settings</h3>
 
     <div class="ocs-field">
         <label><strong>Hex Color (Optional)</strong></label><br>
@@ -99,8 +116,59 @@ function ocs_sticker_meta_box_html($post)
         </select>
     </div>
 
-    <p>Jika mode = <strong>auto</strong> maka otomatis memakai gambar jika ada, jika tidak maka hex.</p>
+    <hr>
+    <h3>Thumbnail Settings</h3>
 
+    <div class="ocs-field">
+        <label><strong>Thumbnail Mode</strong></label><br>
+        <select name="ocs_thumb_mode" style="width:200px;">
+            <option value="auto" <?php selected($thumb_mode, 'auto'); ?>>Use Mockup Source</option>
+            <option value="image" <?php selected($thumb_mode, 'image'); ?>>Use Custom Image</option>
+        </select>
+    </div>
+
+    <div class="ocs-field">
+        <label><strong>Thumbnail Image</strong></label><br>
+        <input type="hidden" name="ocs_thumb_image" id="ocs_thumb_image" value="<?php echo esc_attr($thumb_id); ?>">
+        <button type="button" class="button" id="ocs_thumb_upload">Upload Image</button>
+
+        <div class="ocs-thumb-preview">
+            <?php if ($thumb_url): ?>
+                <img src="<?php echo esc_url($thumb_url); ?>">
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            let button = document.getElementById("ocs_thumb_upload");
+            let input = document.getElementById("ocs_thumb_image");
+
+            if (!button) return;
+
+            button.addEventListener("click", function(e) {
+                e.preventDefault();
+                let frame = wp.media({
+                    title: "Select Thumbnail",
+                    multiple: false,
+                    library: {
+                        type: "image"
+                    },
+                    button: {
+                        text: "Use this image"
+                    }
+                });
+
+                frame.on("select", function() {
+                    let attachment = frame.state().get("selection").first().toJSON();
+                    input.value = attachment.id;
+                    location.reload();
+                });
+
+                frame.open();
+            });
+        });
+    </script>
 <?php
 }
 
@@ -114,83 +182,75 @@ add_action('save_post', function ($post_id) {
 
     update_post_meta($post_id, '_ocs_hex', sanitize_text_field($_POST['ocs_hex'] ?? ''));
     update_post_meta($post_id, '_ocs_mode', sanitize_text_field($_POST['ocs_mode'] ?? 'auto'));
+
+    update_post_meta($post_id, '_ocs_thumb_mode', sanitize_text_field($_POST['ocs_thumb_mode'] ?? 'auto'));
+    update_post_meta($post_id, '_ocs_thumb_image', intval($_POST['ocs_thumb_image'] ?? 0));
 });
 
 /**
- * IMPORT HEX STICKERS FROM JSON
- * One-time importer
- * Trigger via: /wp-admin/?import_hex_stickers=1
+ * LINK EXISTING MEDIA THUMBNAILS TO STICKERS
+ * Trigger: /wp-admin/?link_sticker_thumbs=1
  */
-add_action('admin_init', function () {
+// add_action('admin_init', function () {
 
-    if (!isset($_GET['import_hex_stickers'])) {
-        return;
-    }
+//     if (!isset($_GET['link_sticker_thumbs'])) {
+//         return;
+//     }
 
-    // Hanya admin
-    if (!current_user_can('manage_options')) {
-        return;
-    }
+//     if (!current_user_can('manage_options')) {
+//         return;
+//     }
 
-    $json_path = WP_CONTENT_DIR . '/uploads/sticker-colors.json';
+//     $json_path = WP_CONTENT_DIR . '/uploads/sticker-colors.json';
 
-    if (!file_exists($json_path)) {
-        wp_die('JSON file not found: ' . $json_path);
-    }
+//     if (!file_exists($json_path)) {
+//         wp_die('JSON file not found.');
+//     }
 
-    $json = file_get_contents($json_path);
-    $data = json_decode($json, true);
+//     $json = file_get_contents($json_path);
+//     $data = json_decode($json, true);
 
-    if (!$data) {
-        wp_die('Invalid JSON file.');
-    }
+//     if (!$data) {
+//         wp_die('Invalid JSON.');
+//     }
 
-    $imported = 0;
-    $skipped  = 0;
+//     $linked = 0;
+//     $not_found = 0;
 
-    foreach ($data as $path => $color) {
+//     foreach ($data as $path => $color) {
 
-        if (empty($color['hex'])) {
-            continue;
-        }
+//         // Ambil nama: TPU-9627
+//         $filename = basename($path);
+//         $name = pathinfo($filename, PATHINFO_FILENAME);
+//         $folder = basename(dirname($path));
+//         $title = $folder . '/' . $name;
 
-        // Ambil nama file: ID 8408.jpg
-        $filename = basename($path);
+//         // Cari sticker
+//         $sticker = get_page_by_title($title, OBJECT, 'ocs_sticker');
+//         if (!$sticker) {
+//             continue;
+//         }
 
-        // Hapus ekstensi
-        $name = pathinfo($filename, PATHINFO_FILENAME);
+//         // Cari attachment berdasarkan nama file
+//         $attachment = get_posts([
+//             'post_type' => 'attachment',
+//             'name' => sanitize_title($name),
+//             'posts_per_page' => 1,
+//         ]);
 
-        // Ambil folder: LIQUID METAL
-        $folder = basename(dirname($path));
+//         if ($attachment) {
+//             update_post_meta($sticker->ID, '_ocs_thumb_mode', 'image');
+//             update_post_meta($sticker->ID, '_ocs_thumb_image', $attachment[0]->ID);
+//             $linked++;
+//         } else {
+//             $not_found++;
+//         }
+//     }
 
-        // Final name: LIQUID METAL/ID 8408
-        $title = $folder . '/' . $name;
+//     wp_die(
+//         "Link selesai.<br>
+//         Thumbnails linked: $linked<br>
+//         Not found: $not_found"
+//     );
+// });
 
-        // Cek apakah sudah ada
-        $existing = get_page_by_title($title, OBJECT, 'ocs_sticker');
-
-        if ($existing) {
-            $skipped++;
-            continue;
-        }
-
-        // Insert post
-        $post_id = wp_insert_post([
-            'post_type'   => 'ocs_sticker',
-            'post_title'  => $title,
-            'post_status' => 'publish',
-        ]);
-
-        if ($post_id) {
-            update_post_meta($post_id, '_ocs_hex', sanitize_text_field($color['hex']));
-            update_post_meta($post_id, '_ocs_mode', 'hex');
-            $imported++;
-        }
-    }
-
-    wp_die(
-        "Import selesai.<br>
-        Imported: $imported<br>
-        Skipped (sudah ada): $skipped"
-    );
-});
