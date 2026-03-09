@@ -42,9 +42,9 @@ add_action('wp_enqueue_scripts', function () {
 
     // Load sticker data for JS
     $stickers = get_posts([
-        'post_type'      => 'ocs_sticker',
+        'post_type' => 'ocs_sticker',
         'posts_per_page' => -1,
-        'post_status'    => 'publish',
+        'post_status' => 'publish',
     ]);
 
     $data = [];
@@ -54,7 +54,7 @@ add_action('wp_enqueue_scripts', function () {
         if ($img) {
             $data[] = [
                 'name' => $sticker->post_title,
-                'img'  => $img,
+                'img' => $img,
             ];
         }
     }
@@ -72,7 +72,50 @@ add_action('init', function () {
 });
 
 /**
+ * Google Ads Global Site Tag - di semua halaman
+ */
+add_action('wp_head', function () {
+    ?>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17952969656"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'AW-17952969656');
+    </script>
+    <?php
+});
+
+/**
+ * Google Ads Conversion Event - klik tombol WA
+ */
+add_action('wp_footer', function () {
+    ?>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var waButtons = document.querySelectorAll('.shortcode_wa_button');
+            waButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    gtag('event', 'conversion', {
+                        'send_to': 'AW-17952969656/YHlnCJ6_pfkbELin0vBC'
+                    });
+                });
+            });
+        });
+    </script>
+    <?php
+});
+
+/**
  * Load modules
  */
 require_once get_stylesheet_directory() . '/includes/stickers.php';
 require_once get_stylesheet_directory() . '/includes/car-shortcode.php';
+require_once get_stylesheet_directory() . '/includes/elementor/register-widgets.php';
+
+/**
+ * Flush rewrite rules on theme activation
+ */
+add_action('after_switch_theme', function () {
+    flush_rewrite_rules();
+});

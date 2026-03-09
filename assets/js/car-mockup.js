@@ -3,6 +3,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const patternMask = document.getElementById("patternMask");
 
   const picker = document.getElementById("stickerPicker");
+
+  // Abort if the picker doesn't exist on this page
+  if (!picker) return;
+
   const searchInput = document.getElementById("stickerSearch");
   const prevBtn = document.getElementById("stickerPrev");
   const nextBtn = document.getElementById("stickerNext");

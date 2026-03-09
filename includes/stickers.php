@@ -4,15 +4,17 @@ defined('ABSPATH') || exit;
 add_action('init', function () {
     register_post_type('ocs_sticker', [
         'labels' => [
-            'name'          => 'Stickers',
+            'name' => 'Stickers',
             'singular_name' => 'Sticker',
-            'add_new_item'  => 'Add New Sticker',
-            'edit_item'     => 'Edit Sticker',
+            'add_new_item' => 'Add New Sticker',
+            'edit_item' => 'Edit Sticker',
         ],
-        'public'        => false,
-        'show_ui'       => true,
-        'menu_icon'     => 'dashicons-format-image',
-        'supports'      => ['title', 'thumbnail'],
+        'public' => true,
+        'has_archive' => true,
+        'rewrite' => ['slug' => 'stickers'],
+        'show_ui' => true,
+        'menu_icon' => 'dashicons-format-image',
+        'supports' => ['title', 'thumbnail'],
         'menu_position' => 25,
     ]);
 });
@@ -72,11 +74,11 @@ function ocs_get_stickers()
     $search = sanitize_text_field($_GET['search'] ?? '');
 
     $args = [
-        'post_type'      => 'ocs_sticker',
+        'post_type' => 'ocs_sticker',
         'posts_per_page' => 12,
-        'paged'          => $page,
-        'post_status'    => 'publish',
-        's'              => $search,
+        'paged' => $page,
+        'post_status' => 'publish',
+        's' => $search,
     ];
 
     $query = new WP_Query($args);
@@ -84,27 +86,27 @@ function ocs_get_stickers()
     $items = [];
 
     foreach ($query->posts as $post) {
-        $img  = get_the_post_thumbnail_url($post->ID, 'full');
-        $hex  = get_post_meta($post->ID, '_ocs_hex', true);
+        $img = get_the_post_thumbnail_url($post->ID, 'full');
+        $hex = get_post_meta($post->ID, '_ocs_hex', true);
         $mode = get_post_meta($post->ID, '_ocs_mode', true) ?: 'auto';
 
         $thumb_mode = get_post_meta($post->ID, '_ocs_thumb_mode', true) ?: 'auto';
-        $thumb_id   = get_post_meta($post->ID, '_ocs_thumb_image', true);
-        $thumb_img  = $thumb_id ? wp_get_attachment_url($thumb_id) : '';
+        $thumb_id = get_post_meta($post->ID, '_ocs_thumb_image', true);
+        $thumb_img = $thumb_id ? wp_get_attachment_url($thumb_id) : '';
 
         $items[] = [
             'name' => $post->post_title,
-            'img'  => $img,
-            'hex'  => $hex,
+            'img' => $img,
+            'hex' => $hex,
             'mode' => $mode,
             'thumb_mode' => $thumb_mode,
-            'thumb_img'  => $thumb_img,
+            'thumb_img' => $thumb_img,
         ];
     }
 
     wp_send_json([
         'items' => $items,
-        'max'   => $query->max_num_pages,
+        'max' => $query->max_num_pages,
     ]);
 }
 
@@ -124,15 +126,15 @@ add_action('add_meta_boxes', function () {
 
 function ocs_sticker_meta_box_html($post)
 {
-    $hex  = get_post_meta($post->ID, '_ocs_hex', true);
+    $hex = get_post_meta($post->ID, '_ocs_hex', true);
     $mode = get_post_meta($post->ID, '_ocs_mode', true) ?: 'auto';
 
     $thumb_mode = get_post_meta($post->ID, '_ocs_thumb_mode', true) ?: 'auto';
-    $thumb_id   = get_post_meta($post->ID, '_ocs_thumb_image', true);
-    $thumb_url  = $thumb_id ? wp_get_attachment_url($thumb_id) : '';
+    $thumb_id = get_post_meta($post->ID, '_ocs_thumb_image', true);
+    $thumb_url = $thumb_id ? wp_get_attachment_url($thumb_id) : '';
 
     wp_nonce_field('ocs_sticker_meta_save', 'ocs_sticker_meta_nonce');
-?>
+    ?>
     <style>
         .ocs-field {
             margin-bottom: 15px;
@@ -149,10 +151,7 @@ function ocs_sticker_meta_box_html($post)
 
     <div class="ocs-field">
         <label><strong>Hex Color (Optional)</strong></label><br>
-        <input type="text"
-            name="ocs_hex"
-            value="<?php echo esc_attr($hex); ?>"
-            class="ocs-color-picker"
+        <input type="text" name="ocs_hex" value="<?php echo esc_attr($hex); ?>" class="ocs-color-picker"
             data-default-color="#ffffff">
 
         <button type="button" class="button ocs-eyedropper">
@@ -193,13 +192,13 @@ function ocs_sticker_meta_box_html($post)
     </div>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
             let button = document.getElementById("ocs_thumb_upload");
             let input = document.getElementById("ocs_thumb_image");
 
             if (!button) return;
 
-            button.addEventListener("click", function(e) {
+            button.addEventListener("click", function (e) {
                 e.preventDefault();
                 let frame = wp.media({
                     title: "Select Thumbnail",
@@ -212,7 +211,7 @@ function ocs_sticker_meta_box_html($post)
                     }
                 });
 
-                frame.on("select", function() {
+                frame.on("select", function () {
                     let attachment = frame.state().get("selection").first().toJSON();
                     input.value = attachment.id;
                     location.reload();
@@ -222,7 +221,7 @@ function ocs_sticker_meta_box_html($post)
             });
         });
     </script>
-<?php
+    <?php
 }
 
 add_action('save_post', function ($post_id) {

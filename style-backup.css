@@ -1,0 +1,290 @@
+/*
+ Theme Name: Palembangwrap
+ Theme URI: https://palembangwrap.local/
+ Description: Child theme of Hello Biz for custom car mockup features.
+ Author: Aflinxh
+ Template: hello-biz
+ Version: 1.0.0
+*/
+
+body {
+  color: #E4E4E4 !important;
+}
+
+.zoom-hover {
+  overflow: hidden;
+}
+
+.zoom-hover img {
+  transition: transform 0.5s ease, filter 0.3s ease;
+}
+
+.zoom-hover:hover img {
+  transform: scale(1.12);
+  filter: brightness(1.05);
+}
+
+/* =======================
+   GRID
+======================= */
+
+.pw-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  gap: 24px;
+}
+
+@media(max-width:1024px){
+  .pw-grid { grid-template-columns: repeat(2,1fr); }
+}
+
+@media(max-width:768px){
+  .pw-grid { grid-template-columns: 1fr; }
+}
+
+/* =======================
+   CARD
+======================= */
+
+.pw-card {
+  background: #0d0d0d;
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: .3s ease;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.pw-card:hover {
+  transform: translateY(-6px);
+}
+
+.pw-card a {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* =======================
+   IMAGE (FORCE FULL SQUARE)
+======================= */
+
+.pw-image {
+  position: relative;
+  width: 100%;
+  padding-top: 100%; /* 1:1 square */
+  overflow: hidden;
+  margin: 0;
+}
+
+.pw-image img {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center;
+  display: block;
+  border-radius: 0 !important;
+  max-width: none !important;
+}
+
+/* =======================
+   CONTENT
+======================= */
+
+.pw-content {
+  padding: 20px;
+}
+
+.pw-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.pw-taxonomies {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pw-term {
+    font-size: 12px;
+    padding: 4px 10px;
+    background: #1a1a1a;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 50px;
+    color: #FAD7A0;
+    line-height: 1;
+}
+
+
+/* =======================
+   PAGINATION
+======================= */
+
+.pw-pagination {
+  margin-top: 40px;
+  text-align: center;
+}
+
+.pw-pagination a,
+.pw-pagination span {
+  padding: 8px 12px;
+  margin: 0 4px;
+  background: #222;
+  color: #fff;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.pw-pagination .current {
+  background: #FAD7A0;
+  color: #000;
+}
+
+/* =======================
+   FILTER TAGS
+======================= */
+
+.pw-filter-item {
+  display: inline-block;
+  padding: 8px 14px;
+  margin: 5px;
+  background: #1a1a1a;
+  color: #fff;
+  border-radius: 50px;
+  text-decoration: none;
+  transition: .3s ease;
+}
+
+.pw-filter-item:hover {
+  background: #333;
+}
+
+.pw-filter-item.active {
+  background: #FAD7A0;
+  color: #000;
+}
+
+.pw-remove {
+  margin-left: 6px;
+  font-weight: bold;
+}
+
+/* =======================
+   TOOLBAR
+======================= */
+
+.pw-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.pw-search-input {
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid #333;
+  background: #111;
+  color: #fff;
+  min-width: 250px;
+  outline: none;
+}
+
+.pw-search-input:focus {
+  border-color: #FAD7A0;
+}
+
+.pw-sort-wrap {
+  position: relative;
+}
+
+.pw-sort-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-weight: 500;
+  color: #fff;
+}
+
+.pw-sort-dropdown {
+  position: absolute;
+  top: 110%;
+  left: 0;
+  background: #111;
+  border: 1px solid #222;
+  padding: 10px;
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 140px;
+  z-index: 99;
+}
+
+.pw-sort-dropdown button {
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  padding: 6px;
+  color: #fff;
+}
+
+.pw-sort-dropdown button:hover {
+  background: #222;
+}
+
+.pw-sort-dropdown.active {
+  display: flex;
+}
+
+.pw-order-toggle {
+  background: #111;
+  border: 1px solid #333;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-radius: 6px;
+  color: #fff;
+}
+
+/* =======================
+   LIGHTBOX
+======================= */
+
+.pw-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.pw-lightbox.active {
+  display: flex;
+}
+
+.pw-lightbox-image {
+  max-width: 90%;
+  max-height: 90%;
+}
+
+.pw-lightbox-close {
+  position: absolute;
+  top: 30px;
+  right: 40px;
+  font-size: 40px;
+  color: #fff;
+  cursor: pointer;
+}

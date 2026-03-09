@@ -1,0 +1,304 @@
+<?php
+
+use Elementor\Widget_Base;
+use Elementor\Controls_Manager;
+
+class PW_Grid_Widget extends Widget_Base
+{
+
+    public function get_name()
+    {
+        return 'pw_grid';
+    }
+
+    public function get_title()
+    {
+        return 'PW Grid';
+    }
+
+    public function get_icon()
+    {
+        return 'eicon-post-grid';
+    }
+
+    public function get_categories()
+    {
+        return ['general'];
+    }
+
+    protected function register_controls()
+    {
+
+        $this->start_controls_section('query_section', [
+            'label' => 'Query Settings',
+        ]);
+
+        $post_types = get_post_types(['public' => true], 'objects');
+        $options = [];
+        foreach ($post_types as $pt) {
+            $options[$pt->name] = $pt->label;
+        }
+
+        $this->add_control('post_type', [
+            'label' => 'Post Type',
+            'type' => Controls_Manager::SELECT,
+            'options' => $options,
+            'default' => 'post',
+        ]);
+
+        $this->add_control('posts_per_page', [
+            'label' => 'Posts Per Page',
+            'type' => Controls_Manager::NUMBER,
+            'default' => 12,
+        ]);
+
+        $this->add_control('columns_desktop', [
+            'label' => 'Columns Desktop',
+            'type' => Controls_Manager::NUMBER,
+            'default' => 3,
+        ]);
+
+        $this->add_control('tax_relation', [
+            'label' => 'Taxonomy Relation',
+            'type' => Controls_Manager::SELECT,
+            'default' => 'AND',
+            'options' => [
+                'AND' => 'AND',
+                'OR'  => 'OR',
+            ],
+        ]);
+
+        $this->add_control('click_action', [
+            'label' => 'Click Action',
+            'type' => Controls_Manager::SELECT,
+            'default' => 'detail',
+            'options' => [
+                'detail'   => 'Go To Detail Page',
+                'lightbox' => 'Open Lightbox',
+            ],
+        ]);
+
+        $this->end_controls_section();
+    }
+
+    protected function render()
+    {
+
+        $settings = $this->get_settings_for_display();
+        $paged = get_query_var('paged') ? get_query_var('paged') : 1;
+
+        /**
+         * =========================
+         * TAX QUERY
+         * =========================
+         */
+
+        $tax_query = [];
+        $tax_query['relation'] = $settings['tax_relation'];
+
+        foreach ($_GET as $key => $value) {
+
+            if (!taxonomy_exists($key)) continue;
+
+            $terms = array_filter(
+                array_map('sanitize_text_field', explode(',', $value))
+            );
+
+            if (empty($terms)) continue;
+
+            $tax_query[] = [
+                'taxonomy' => $key,
+                'field'    => 'slug',
+                'terms'    => $terms,
+            ];
+        }
+
+        if (count($tax_query) <= 1) {
+            $tax_query = [];
+        }
+
+        /**
+         * =========================
+         * SEARCH & SORT
+         * =========================
+         */
+
+        $search   = isset($_GET['s']) ? sanitize_text_field($_GET['s']) : '';
+        $orderby  = isset($_GET['orderby']) ? sanitize_text_field($_GET['orderby']) : 'date';
+        $order    = isset($_GET['order']) ? sanitize_text_field($_GET['order']) : 'DESC';
+
+        $allowed_orderby = ['date', 'title', 'menu_order'];
+        if (!in_array($orderby, $allowed_orderby)) {
+            $orderby = 'date';
+        }
+
+        $order = strtoupper($order) === 'ASC' ? 'ASC' : 'DESC';
+
+        $args = [
+            'post_type'      => $settings['post_type'],
+            'posts_per_page' => $settings['posts_per_page'],
+            'paged'          => $paged,
+            's'              => $search,
+            'orderby'        => $orderby,
+            'order'          => $order,
+        ];
+
+        if (!empty($tax_query)) {
+            $args['tax_query'] = $tax_query;
+        }
+
+        $query = new WP_Query($args);
+
+        echo '<div class="pw-grid-wrapper">';
+        echo '<div class="pw-grid" style="--columns:' . esc_attr($settings['columns_desktop']) . ';">';
+
+        if ($query->have_posts()) :
+
+            while ($query->have_posts()) :
+                $query->the_post();
+
+                $image = has_post_thumbnail()
+                    ? get_the_post_thumbnail_url(get_the_ID(), 'large')
+                    : '';
+
+?>
+
+                <div class="pw-card">
+
+                    <?php if ($settings['click_action'] === 'detail') : ?>
+
+                        <a href="<?php the_permalink(); ?>" class="pw-card-link">
+
+                        <?php else : ?>
+
+                            <div class="pw-card-link pw-lightbox-trigger"
+                                data-image="<?php echo esc_url($image); ?>">
+
+                            <?php endif; ?>
+
+                            <div class="pw-image">
+                                <?php
+                                if ($image) {
+                                    echo '<img src="' . esc_url($image) . '" alt="' . esc_attr(get_the_title()) . '">';
+                                }
+                                ?>
+                            </div>
+
+                            <div class="pw-content">
+                                <h3 class="pw-title"><?php the_title(); ?></h3>
+
+                                <?php
+                                $taxonomies = get_object_taxonomies(get_post_type(), 'objects');
+
+                                if (!empty($taxonomies)) :
+                                    echo '<div class="pw-taxonomies">';
+
+                                    foreach ($taxonomies as $taxonomy) {
+
+                                        $terms = get_the_terms(get_the_ID(), $taxonomy->name);
+
+                                        if ($terms && !is_wp_error($terms)) {
+                                            foreach ($terms as $term) {
+                                                echo '<span class="pw-term">' . esc_html($term->name) . '</span>';
+                                            }
+                                        }
+                                    }
+
+                                    echo '</div>';
+                                endif;
+                                ?>
+
+                            </div>
+
+                            <?php if ($settings['click_action'] === 'detail') : ?>
+                        </a>
+                    <?php else : ?>
+                </div>
+            <?php endif; ?>
+
+            </div>
+    <?php
+            endwhile;
+
+        else:
+            echo '<p>No posts found.</p>';
+        endif;
+
+        echo '</div>';
+
+        /**
+         * =========================
+         * PAGINATION
+         * =========================
+         */
+
+        $big = 999999999;
+
+        $pagination = paginate_links([
+            'base'      => str_replace($big, '%#%', esc_url(get_pagenum_link($big))),
+            'format'    => '?paged=%#%',
+            'current'   => max(1, $paged),
+            'total'     => $query->max_num_pages,
+            'type'      => 'array',
+            'add_args'  => $_GET,
+        ]);
+
+        if ($pagination) {
+            echo '<div class="pw-pagination">';
+            foreach ($pagination as $link) {
+                echo $link;
+            }
+            echo '</div>';
+        }
+
+        echo '</div>';
+
+        wp_reset_postdata();
+
+        if ($settings['click_action'] === 'lightbox') {
+            $this->render_lightbox();
+        }
+    }
+
+    private function render_lightbox()
+    {
+    ?>
+
+    <div class="pw-lightbox" id="pwLightbox">
+        <span class="pw-lightbox-close">&times;</span>
+        <img class="pw-lightbox-image" src="">
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+
+            const triggers = document.querySelectorAll(".pw-lightbox-trigger");
+            const lightbox = document.getElementById("pwLightbox");
+            const lightboxImg = document.querySelector(".pw-lightbox-image");
+            const closeBtn = document.querySelector(".pw-lightbox-close");
+
+            triggers.forEach(trigger => {
+                trigger.addEventListener("click", function() {
+                    const img = this.getAttribute("data-image");
+                    if (!img) return;
+                    lightboxImg.src = img;
+                    lightbox.classList.add("active");
+                });
+            });
+
+            closeBtn.addEventListener("click", function() {
+                lightbox.classList.remove("active");
+            });
+
+            lightbox.addEventListener("click", function(e) {
+                if (e.target === lightbox) {
+                    lightbox.classList.remove("active");
+                }
+            });
+
+        });
+    </script>
+
+<?php
+    }
+}
